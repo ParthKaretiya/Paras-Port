@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowUp, PhoneCall, MapPin } from 'lucide-react';
+import { ArrowUp, PhoneCall, MapPin, Scale } from 'lucide-react';
 
 export default function Footer({ profile, lang }) {
   const scrollToTop = () => {
@@ -7,37 +7,40 @@ export default function Footer({ profile, lang }) {
   };
 
   return (
-    <footer className="bg-[#1b2b3d] text-slate-300 pt-12 sm:pt-16 pb-10 sm:pb-12 border-t border-slate-800 overflow-hidden">
-      <div className="max-w-7xl mx-auto px-3 sm:px-8">
-        
-        {/* Top Footer Row */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-slate-700/60">
-          
+    <footer className="bg-[#07162B] text-slate-300 pt-14 pb-10 border-t border-slate-800 overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-white/10">
+
           <div className="md:col-span-5 space-y-4">
-            <div className="flex items-center gap-2">
-              <span className="font-serif text-2xl text-white font-bold tracking-tight">
-                {profile.name}
-              </span>
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-lg bg-white/10 text-white flex items-center justify-center">
+                <Scale size={18} />
+              </div>
+              <div>
+                <div className="text-lg sm:text-xl text-white font-bold tracking-tight">
+                  {profile.name}
+                </div>
+                <div className="text-xs text-blue-200 font-medium">
+                  {profile.qualifications}
+                </div>
+              </div>
             </div>
 
-            <p className="text-xs text-[#95b8db] font-semibold">
-              {profile.qualifications}
-            </p>
-
-            <p className="text-xs text-slate-400 leading-relaxed max-w-sm">
+            <p className="text-xs text-slate-300/85 leading-relaxed max-w-sm">
               {lang === 'gu'
                 ? "ગુજરાત હાઈકોર્ટ તેમજ રાજકોટ અદાલતોમાં સિવિલ, રેવન્યુ, ક્રિમીનલ અને તમામ પ્રકારના દસ્તાવેજી કામકાજ માટે વિશ્વસનીય કાનૂની સેવાઓ."
                 : "Trusted legal counsel for Civil, Revenue, Criminal, and documentation matters across Gujarat High Court and Rajkot District Courts."}
             </p>
 
-            <div className="text-xs text-slate-300 space-y-1.5 pt-2">
+            <div className="text-xs text-slate-300 space-y-2 pt-1">
               <div className="flex items-start gap-2">
-                <MapPin size={15} className="text-[#6492bf] flex-shrink-0 mt-0.5" />
-                <span>{profile.office}</span>
+                <MapPin size={15} className="text-blue-300 flex-shrink-0 mt-0.5" />
+                <span className="leading-snug">{profile.office}</span>
               </div>
               <div className="flex items-center gap-2">
-                <PhoneCall size={15} className="text-emerald-400 flex-shrink-0" />
-                <span><strong>Adv. Paraskumar:</strong> {profile.phone} | <strong>Adv. Paresh:</strong> {profile.phoneSecondary}</span>
+                <PhoneCall size={14} className="text-blue-300 flex-shrink-0" />
+                <span>{profile.phone} | {profile.phoneSecondary}</span>
               </div>
             </div>
           </div>
@@ -46,20 +49,20 @@ export default function Footer({ profile, lang }) {
             <h4 className="text-xs uppercase tracking-wider font-bold text-white">
               {lang === 'gu' ? "નેવિગેશન" : "Quick Links"}
             </h4>
-            <ul className="space-y-2 text-xs text-slate-400">
-              <li><a href="#home" className="hover:text-white transition">{lang === 'gu' ? "હોમ" : "Home"}</a></li>
-              <li><a href="#about" className="hover:text-white transition">{lang === 'gu' ? "પરિચય & ડિગ્રી" : "About & Degrees"}</a></li>
-              <li><a href="#services" className="hover:text-white transition">{lang === 'gu' ? "કાનૂની સેવાઓ (૨૦+)" : "Legal Services"}</a></li>
-              <li><a href="#workflow" className="hover:text-white transition">{lang === 'gu' ? "કાર્યપદ્ધતિ" : "How We Work"}</a></li>
-              <li><a href="#contact" className="hover:text-white transition">{lang === 'gu' ? "ઓફિસ & સંપર્ક" : "Office & Contact"}</a></li>
+            <ul className="space-y-2 text-xs text-slate-300/80">
+              <li><a href="#home" className="hover:text-white transition-colors">{lang === 'gu' ? "હોમ" : "Home"}</a></li>
+              <li><a href="#about" className="hover:text-white transition-colors">{lang === 'gu' ? "પરિચય & ડિગ્રી" : "About & Degrees"}</a></li>
+              <li><a href="#services" className="hover:text-white transition-colors">{lang === 'gu' ? "કાનૂની સેવાઓ" : "Practice Areas"}</a></li>
+              <li><a href="#workflow" className="hover:text-white transition-colors">{lang === 'gu' ? "કાર્યપદ્ધતિ" : "Our Approach"}</a></li>
+              <li><a href="#contact" className="hover:text-white transition-colors">{lang === 'gu' ? "ઓફિસ & સંપર્ક" : "Office & Contact"}</a></li>
             </ul>
           </div>
 
           <div className="md:col-span-4 space-y-3">
             <h4 className="text-xs uppercase tracking-wider font-bold text-white">
-              {lang === 'gu' ? "મુખ્ય કાનૂની સેવાઓ" : "Core Legal Domains"}
+              {lang === 'gu' ? "મુખ્ય કાનૂની સેવાઓ" : "Core Practice Areas"}
             </h4>
-            <div className="grid grid-cols-2 gap-2 text-xs text-slate-400">
+            <div className="grid grid-cols-2 gap-2 text-xs text-slate-300/80">
               <span>વારસાઈ & રેવન્યુ</span>
               <span>સાટાખત & દસ્તાવેજ</span>
               <span>સિવિલ દાવો & સ્ટે ઓર્ડર</span>
@@ -74,9 +77,9 @@ export default function Footer({ profile, lang }) {
         </div>
 
         {/* Mandatory Bar Council of India Compliance Disclaimer */}
-        <div className="py-8 border-b border-slate-700/40 text-[11px] text-slate-400 leading-relaxed">
-          <p className="font-semibold text-slate-300 mb-1">
-            {lang === 'gu' ? "કાનૂની સૂચના & બાર કાઉન્સિલ ડિસ્ક્લેમર:" : "LEGAL NOTICE & BAR COUNCIL OF INDIA DISCLAIMER:"}
+        <div className="py-7 border-b border-white/10 text-[11px] text-slate-300/75 leading-relaxed">
+          <p className="font-semibold text-slate-200 mb-1">
+            {lang === 'gu' ? "કાનૂની સૂચના અને બાર કાઉન્સિલ ડિસ્ક્લેમર:" : "Legal Notice & Bar Council of India Disclaimer:"}
           </p>
           <p>
             {lang === 'gu'
@@ -85,15 +88,14 @@ export default function Footer({ profile, lang }) {
           </p>
         </div>
 
-        {/* Bottom Credits & Back to top */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-4">
+        <div className="pt-7 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 gap-4">
           <div>
-            © {new Date().getFullYear()} {profile.name}. Advocate Gujarat High Court & Rajkot.
+            © {new Date().getFullYear()} {profile.name}. Gujarat High Court & Rajkot District Courts.
           </div>
-          
+
           <button
             onClick={scrollToTop}
-            className="flex items-center gap-1.5 text-slate-400 hover:text-white transition"
+            className="flex items-center gap-1.5 text-slate-300 hover:text-white transition-colors"
           >
             <span>{lang === 'gu' ? "ટોચ પર જાઓ" : "Back to Top"}</span>
             <ArrowUp size={14} />

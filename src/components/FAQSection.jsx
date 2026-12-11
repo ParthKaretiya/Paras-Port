@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ChevronDown, HelpCircle, PhoneCall, MessageCircle } from 'lucide-react';
+import { ChevronDown, PhoneCall, ArrowRight } from 'lucide-react';
 
 export default function FAQSection({ lang, onOpenConsultation }) {
   const [openIndex, setOpenIndex] = useState(0);
@@ -62,94 +62,98 @@ export default function FAQSection({ lang, onOpenConsultation }) {
   const list = faqs[lang] || faqs.en;
 
   return (
-    <section id="faq" className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto scroll-mt-24 sm:scroll-mt-28">
-      {/* Section Header */}
-      <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#edf4f9] text-[#2c537d] text-xs font-bold mb-3 border border-[#d2e2ef]">
-          <HelpCircle size={14} className="text-[#3b6694]" />
-          <span>{lang === 'gu' ? "સામાન્ય કાનૂની પ્રશ્નોત્તરી (FAQ)" : "Frequently Asked Questions"}</span>
-        </div>
-        <h2 className="text-2xl sm:text-4xl font-serif font-bold text-[#09294f] tracking-tight mb-3">
-          {lang === 'gu' ? "તમારા કાનૂની પ્રશ્નોના સરળ જવાબો" : "Legal FAQs & Helpful Information"}
-        </h2>
-        <p className="text-xs sm:text-sm text-[#47607a] leading-relaxed max-w-2xl mx-auto">
-          {lang === 'gu' 
-            ? "રાજકોટ અને ગુજરાત હાઈકોર્ટમાં કાનૂની સેવાઓ, ઓફિસ મુલાકાત અને કોર્ટ કાર્યવાહી વિશે વારંવાર પૂછાતા પ્રશ્નો."
-            : "Clear answers to frequently asked questions regarding our legal practice, office visits, court representation, and property documentation."}
-        </p>
-      </div>
+    <section id="faq" className="py-16 sm:py-24 bg-white scroll-mt-20">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-      {/* Accordion List */}
-      <div className="space-y-3.5 max-w-4xl mx-auto">
-        {list.map((item, idx) => {
-          const isOpen = openIndex === idx;
-          return (
-            <div
-              key={idx}
-              className={`rounded-2xl transition-all duration-300 border ${
-                isOpen
-                  ? 'bg-white shadow-lg border-[#48719a]/40 ring-1 ring-[#48719a]/20'
-                  : 'bg-white/80 hover:bg-white border-[#d8e6f2] shadow-xs'
-              }`}
-            >
-              <button
-                onClick={() => setOpenIndex(isOpen ? -1 : idx)}
-                className="w-full px-5 sm:px-6 py-4 sm:py-5 flex items-center justify-between text-left gap-4"
-                aria-expanded={isOpen}
-              >
-                <div className="flex items-center gap-3">
-                  <span className={`w-6 h-6 sm:w-7 sm:h-7 rounded-lg flex items-center justify-center text-xs font-bold transition-colors ${
-                    isOpen ? 'bg-[#3b6694] text-white' : 'bg-[#edf4f9] text-[#3b6694]'
-                  }`}>
-                    Q{idx + 1}
-                  </span>
-                  <span className="font-bold text-xs sm:text-sm md:text-base text-[#09294f] leading-snug">
-                    {item.q}
-                  </span>
-                </div>
-                <div className={`p-1.5 rounded-full transition-transform duration-300 ${
-                  isOpen ? 'rotate-180 bg-[#edf4f9] text-[#3b6694]' : 'text-slate-400'
-                }`}>
-                  <ChevronDown size={18} />
-                </div>
-              </button>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
 
-              {isOpen && (
-                <div className="px-5 sm:px-6 pb-5 pt-1 text-xs sm:text-sm text-[#47607a] leading-relaxed border-t border-[#f0f4f8]">
-                  <p className="pt-2">{item.a}</p>
-                </div>
-              )}
+          {/* Left Sticky Column */}
+          <div className="lg:col-span-4 lg:sticky lg:top-28 reveal-stagger" style={{ '--stagger-delay': '0ms' }}>
+            <div className="text-xs sm:text-sm font-semibold text-[#184478] mb-2">
+              {lang === 'gu' ? 'સામાન્ય પ્રશ્નોત્તરી' : 'Frequently Asked Questions'}
             </div>
-          );
-        })}
-      </div>
+            <h2 className={`${lang === 'en' ? 'font-serif leading-snug' : 'font-gujarati leading-[1.35]'} text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight mb-3`}>
+              {lang === 'gu' ? "તમારા કાનૂની પ્રશ્નોના સરળ જવાબો" : "Clear Answers to Common Questions"}
+            </h2>
+            <p className="text-sm text-slate-600 leading-relaxed mb-6">
+              {lang === 'gu'
+                ? "રાજકોટ અને ગુજરાત હાઈકોર્ટમાં કાનૂની સેવાઓ, ઓફિસ મુલાકાત અને કોર્ટ કાર્યવાહી વિશે વારંવાર પૂછાતા પ્રશ્નો."
+                : "Helpful details regarding Rajkot office visits, court proceedings, and property documentation."}
+            </p>
 
-      {/* Quick Help Callout */}
-      <div className="mt-10 sm:mt-12 bg-gradient-to-r from-[#436c93] to-[#5b84ae] rounded-2xl sm:rounded-3xl p-6 sm:p-8 text-white shadow-xl flex flex-col sm:flex-row items-center justify-between gap-5 max-w-4xl mx-auto">
-        <div>
-          <h3 className="font-serif text-lg sm:text-xl font-bold mb-1">
-            {lang === 'gu' ? "અન્ય કોઈ ચોક્કસ કાનૂની પ્રશ્ન છે?" : "Have a Specific Legal Question?"}
-          </h3>
-          <p className="text-xs sm:text-sm text-white/90">
-            {lang === 'gu' 
-              ? "અમારી ઓફિસનો સીધો સંપર્ક કરો અથવા મુલાકાત માટે સમય નક્કી કરો."
-              : "Reach out to our Rajkot office directly or book a confidential consultation."}
-          </p>
-        </div>
-        <div className="flex items-center gap-2.5 w-full sm:w-auto">
-          <button
-            onClick={() => onOpenConsultation('FAQ Section')}
-            className="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-white text-[#09294f] font-bold text-xs sm:text-sm hover:bg-[#f0f5fa] transition-all shadow-md text-center"
-          >
-            {lang === 'gu' ? "સલાહ મેળવો" : "Get Legal Advice"}
-          </button>
-          <a
-            href="tel:+919512938031"
-            className="p-2.5 rounded-xl bg-white/20 hover:bg-white/30 text-white transition-all border border-white/30"
-            title="Call Adv. Paraskumar Karetiya"
-          >
-            <PhoneCall size={18} />
-          </a>
+            <div className="p-5 rounded-xl bg-[#F4F8FD] border border-[#E2ECF7]">
+              <h3 className="text-sm font-bold text-slate-900 mb-1">
+                {lang === 'gu' ? "અન્ય કોઈ પ્રશ્ન છે?" : "Have a Specific Question?"}
+              </h3>
+              <p className="text-xs text-slate-600 mb-4 leading-relaxed">
+                {lang === 'gu'
+                  ? "અમારી રાજકોટ ઓફિસનો સીધો સંપર્ક કરો અથવા મુલાકાત બુક કરો."
+                  : "Contact our Rajkot office directly or book a confidential consultation."}
+              </p>
+              <div className="flex flex-col gap-2">
+                <button
+                  onClick={() => onOpenConsultation('FAQ Section')}
+                  className="btn-royal w-full py-2.5 px-4 rounded-lg bg-[#0D2B52] hover:bg-[#184478] text-white font-semibold text-xs flex items-center justify-center gap-1.5 group"
+                >
+                  <span>{lang === 'gu' ? "સલાહ મેળવો" : "Get Legal Advice"}</span>
+                  <ArrowRight size={13} className="transition-transform duration-200 group-hover:translate-x-0.5" />
+                </button>
+                <a
+                  href="tel:+919512938031"
+                  className="w-full py-2.5 px-4 rounded-lg bg-white hover:bg-slate-50 text-slate-900 font-semibold text-xs border border-slate-300 flex items-center justify-center gap-1.5 transition-colors"
+                >
+                  <PhoneCall size={13} className="text-[#184478]" />
+                  <span>+91 95129 38031</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          {/* Right Column: Smooth Fluid CSS Grid Accordion */}
+          <div className="lg:col-span-8 divide-y divide-slate-200 border-y border-slate-200">
+            {list.map((item, idx) => {
+              const isOpen = openIndex === idx;
+              return (
+                <div
+                  key={idx}
+                  className="py-5 reveal-stagger"
+                  style={{ '--stagger-delay': `${idx * 55}ms` }}
+                >
+                  <button
+                    onClick={() => setOpenIndex(isOpen ? -1 : idx)}
+                    className="w-full flex items-center justify-between text-left gap-4 group"
+                    aria-expanded={isOpen}
+                  >
+                    <span className={`font-semibold text-sm sm:text-base leading-snug transition-colors duration-200 ${
+                      isOpen ? 'text-[#184478]' : 'text-slate-900 group-hover:text-[#184478]'
+                    }`}>
+                      {item.q}
+                    </span>
+                    <ChevronDown
+                      size={18}
+                      className={`flex-shrink-0 text-slate-400 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                        isOpen ? 'rotate-180 text-[#184478]' : ''
+                      }`}
+                    />
+                  </button>
+
+                  {/* Smooth CSS Grid Row Collapse/Expand */}
+                  <div
+                    className={`grid transition-[grid-template-rows,opacity] duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+                    }`}
+                  >
+                    <div className="overflow-hidden">
+                      <p className="pt-3 pr-6 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                        {item.a}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
         </div>
       </div>
     </section>

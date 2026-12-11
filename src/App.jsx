@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import Navbar from './components/Navbar';
 import HeroSection from './components/HeroSection';
 import StatsBar from './components/StatsBar';
@@ -10,14 +10,13 @@ import ContactSection from './components/ContactSection';
 import Footer from './components/Footer';
 import ConsultationModal from './components/ConsultationModal';
 import AdvocatePreloader from './components/AdvocatePreloader';
+import DisclaimerModal from './components/DisclaimerModal';
 import { portfolioData } from './data/portfolioData';
 import { MessageCircle, ChevronUp } from 'lucide-react';
 
 export default function App() {
-  // Language state: 'gu' (Gujarati) or 'en' (English)
   const [lang, setLang] = useState('gu');
-  
-  // Profile state for active language
+
   const activeProfile = portfolioData.profile[lang];
   const activeEducation = portfolioData.education[lang];
   const activeStats = portfolioData.stats[lang];
@@ -25,15 +24,33 @@ export default function App() {
   const activeWorkflow = portfolioData.workflow[lang];
   const activeNavLinks = portfolioData.nav[lang];
 
-  const [customPhotoUrl, setCustomPhotoUrl] = useState(null);
+  const [customPhotoUrl] = useState(null);
   const [consultationModalOpen, setConsultationModalOpen] = useState(false);
   const [modalTopic, setModalTopic] = useState('');
   const [activeSection, setActiveSection] = useState('home');
   const [scrollProgress, setScrollProgress] = useState(0);
 
-  // Handle active navigation spy on scroll, scroll progress bar & intersection observer
+  // Coordinated loading choreography states
+  const [preloaderDone, setPreloaderDone] = useState(false);
+  const [disclaimerAccepted, setDisclaimerAccepted] = useState(() => {
+    try {
+      return sessionStorage.getItem('bci_disclaimer_accepted') === 'true';
+    } catch {
+      return false;
+    }
+  });
+
+  const handlePreloaderComplete = useCallback(() => {
+    setPreloaderDone(true);
+  }, []);
+
+  const handleDisclaimerAcknowledge = useCallback(() => {
+    setDisclaimerAccepted(true);
+  }, []);
+
+  const heroReady = preloaderDone && disclaimerAccepted;
+
   useEffect(() => {
-    // Dynamic Document Title & SEO Meta Description based on active language
     if (lang === 'gu') {
       document.documentElement.lang = 'gu';
       document.title = "એડવોકેટ પારસકુમાર જે. કારેટીયા | ગુજરાત હાઈકોર્ટ & રાજકોટ ડિસ્ટ્રિક્ટ કોર્ટ વકીલ";
@@ -50,7 +67,6 @@ export default function App() {
       }
     }
 
-    // 1. Navigation spy & scroll progress
     const handleScroll = () => {
       const sections = ['home', 'about', 'services', 'workflow', 'faq', 'contact'];
       const scrollPosition = window.scrollY + 200;
@@ -74,18 +90,18 @@ export default function App() {
       }
     };
 
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
 
-    // 2. Scroll reveal animations observer
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
             entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
           }
         });
       },
-      { threshold: 0.1, rootMargin: '0px 0px -40px 0px' }
+      { threshold: 0.02, rootMargin: '0px 0px -20px 0px' }
     );
 
     const revealElements = document.querySelectorAll('.reveal-on-scroll');
@@ -103,18 +119,25 @@ export default function App() {
   };
 
   return (
-    <div className={`min-h-screen bg-[#edf3f8] text-[#1e293b] selection:bg-[#48719a] selection:text-white overflow-x-hidden w-full max-w-full ${lang === 'gu' ? 'font-gujarati' : 'font-sans'}`}>
-      
-      {/* Advocate Symbol Preloader */}
-      <AdvocatePreloader lang={lang} />
+    <div className={`min-h-screen bg-white text-slate-900 selection:bg-[#184478] selection:text-white overflow-x-clip w-full max-w-full ${lang === 'gu' ? 'font-gujarati' : 'font-sans'}`}>
 
-      {/* Top Animated Scroll Progress Indicator */}
-      <div 
-        className="fixed top-0 left-0 h-1 bg-gradient-to-r from-[#48719a] via-[#6ba0d1] to-[#14375e] z-[60] transition-all duration-150"
+      {/* Engraved SVG Preloader Curtain */}
+      <AdvocatePreloader lang={lang} onComplete={handlePreloaderComplete} />
+
+      {/* Coordinated Bar Council of India Legal Disclaimer Gate */}
+      <DisclaimerModal
+        lang={lang}
+        setLang={setLang}
+        readyToAnimate={preloaderDone}
+        onAcknowledge={handleDisclaimerAcknowledge}
+      />
+
+      {/* Hairline Reading Progress Bar */}
+      <div
+        className="fixed top-0 left-0 h-[2px] bg-[#184478] z-[60] transition-[width] duration-150 ease-out"
         style={{ width: `${scrollProgress}%` }}
       />
 
-      {/* Top Floating Navbar with High Contrast */}
       <Navbar
         lang={lang}
         setLang={setLang}
@@ -124,20 +147,18 @@ export default function App() {
         onOpenConsultation={handleOpenConsultation}
       />
 
-      {/* Signature Hero Section */}
       <HeroSection
         profile={activeProfile}
         lang={lang}
         customPhotoUrl={customPhotoUrl}
         onOpenConsultation={handleOpenConsultation}
+        heroReady={heroReady}
       />
 
-      {/* Stats & Trust Bar */}
       <div className="reveal-on-scroll">
-        <StatsBar stats={activeStats} />
+        <StatsBar stats={activeStats} lang={lang} />
       </div>
 
-      {/* About Section: Academic Degrees (B.Com., LL.B., LL.M.) & Actual Office */}
       <div className="reveal-on-scroll">
         <AboutSection
           profile={activeProfile}
@@ -147,7 +168,6 @@ export default function App() {
         />
       </div>
 
-      {/* Practice Areas / 20+ Legal Services from Office Shutter Board */}
       <div className="reveal-on-scroll">
         <PracticeAreas
           services={activeServices}
@@ -156,7 +176,6 @@ export default function App() {
         />
       </div>
 
-      {/* The 4-step Representation Process */}
       <div className="reveal-on-scroll">
         <WorkflowSection
           workflow={activeWorkflow}
@@ -164,7 +183,6 @@ export default function App() {
         />
       </div>
 
-      {/* Frequently Asked Questions (FAQ) Section for Search Rich Results */}
       <div className="reveal-on-scroll">
         <FAQSection
           lang={lang}
@@ -172,7 +190,6 @@ export default function App() {
         />
       </div>
 
-      {/* Direct Office Contact & Inquiry Form with Live Email Sending */}
       <div className="reveal-on-scroll">
         <ContactSection
           profile={activeProfile}
@@ -181,13 +198,11 @@ export default function App() {
         />
       </div>
 
-      {/* Footer with mandatory Bar Council disclaimer */}
       <Footer
         profile={activeProfile}
         lang={lang}
       />
 
-      {/* Interactive Consultation Modal with Live Email Booking */}
       <ConsultationModal
         isOpen={consultationModalOpen}
         onClose={() => setConsultationModalOpen(false)}
@@ -197,31 +212,30 @@ export default function App() {
         lang={lang}
       />
 
-      {/* Floating WhatsApp Quick Action Button (Bottom Left) */}
-      <a
-        href={`https://wa.me/919512938031?text=${encodeURIComponent(lang === 'gu' ? 'નમસ્તે એડવોકેટ પારસકુમાર, મારે કાનૂની સલાહ લેવી છે.' : 'Hello Adv. Paraskumar, I need legal consultation.')}`}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="fixed bottom-6 left-5 z-40 p-3 sm:px-4 sm:py-3 rounded-full bg-[#25D366] text-white shadow-2xl hover:bg-[#1ebd5a] hover:scale-105 active:scale-95 transition-all duration-200 border-2 border-white flex items-center gap-2 group animate-soft-float"
-        title="Chat on WhatsApp (+91 95129 38031)"
-      >
-        <MessageCircle size={20} className="fill-white stroke-none" />
-        <span className="hidden sm:inline text-xs font-bold">
-          {lang === 'gu' ? 'વોટ્સએપ સંપર્ક' : 'WhatsApp'}
-        </span>
-      </a>
+      {/* Refined Compact Floating Controls */}
+      <div className="fixed bottom-5 right-5 z-40 flex items-center gap-2.5">
+        <a
+          href={`https://wa.me/919512938031?text=${encodeURIComponent(lang === 'gu' ? 'નમસ્તે એડવોકેટ પારસકુમાર, મારે કાનૂની સલાહ લેવી છે.' : 'Hello Adv. Paraskumar, I need legal consultation.')}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="w-11 h-11 rounded-full bg-[#25D366] hover:bg-[#1ebd5a] text-white shadow-lg flex items-center justify-center transition-all duration-200 hover:-translate-y-0.5 active:scale-95"
+          title="WhatsApp (+91 95129 38031)"
+          aria-label="Chat on WhatsApp"
+        >
+          <MessageCircle size={19} />
+        </a>
 
-      {/* Floating Back to Top Button (Bottom Right) */}
-      <button
-        onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-        className={`fixed bottom-6 right-5 z-40 p-3 rounded-full bg-[#09294f]/90 hover:bg-[#09294f] text-white shadow-2xl hover:scale-110 active:scale-95 transition-all duration-300 border-2 border-white/80 flex items-center justify-center group ${
-          scrollProgress > 8 ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 translate-y-6 pointer-events-none'
-        }`}
-        aria-label="Back to top"
-        title={lang === 'gu' ? "ટોચ પર જાઓ" : "Back to top"}
-      >
-        <ChevronUp size={20} className="group-hover:-translate-y-0.5 transition-transform" />
-      </button>
+        <button
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          className={`w-11 h-11 rounded-full bg-[#0D2B52] hover:bg-[#184478] text-white shadow-lg flex items-center justify-center transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 active:scale-95 ${
+            scrollProgress > 10 ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 translate-y-4 pointer-events-none hidden'
+          }`}
+          aria-label="Back to top"
+          title={lang === 'gu' ? "ટોચ પર જાઓ" : "Back to top"}
+        >
+          <ChevronUp size={19} />
+        </button>
+      </div>
 
     </div>
   );
